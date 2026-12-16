@@ -42,6 +42,10 @@ public class ClassSession {
     @JoinColumn(name = "class_series_id")
     private ClassSeries classSeries;
 
+    @ManyToOne
+    @JoinColumn(name = "room_id")
+    private Room room;
+
     protected  ClassSession() {}
 
     public ClassSession(ClassType classType, LocalDateTime startTime, LocalDateTime endTime, int maxParticipants, String level, BigDecimal price) {
@@ -98,5 +102,13 @@ public class ClassSession {
 
     public void setCoachProfile(CoachProfile coachProfile) {
         this.coachProfile = coachProfile;
+    }
+
+    public Room getRoom() {
+        return room;
+    }
+
+    public void setRoom(Room room) {
+        this.room = room;
     }
 }
