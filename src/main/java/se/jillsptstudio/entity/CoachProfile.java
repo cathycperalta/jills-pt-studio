@@ -65,4 +65,7 @@ public class CoachProfile {
     public CoachApprovalStatus getApprovalStatus() {
         return approvalStatus;
     }
+    public void approve() {
+        this.approvalStatus = CoachApprovalStatus.APPROVED;
+    }
 }
