@@ -2,6 +2,7 @@ package se.jillsptstudio.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.ClassSessionResponse;
 import se.jillsptstudio.entity.ClassSeries;
 import se.jillsptstudio.entity.ClassSession;
 import se.jillsptstudio.entity.ClassType;
@@ -43,6 +44,14 @@ public class ClassSessionService {
                 typeId, coachId, optionalText(level), searchPattern(search));
     }
 
+    public List<ClassSessionResponse> getWeekResponses(
+            LocalDate monday, Long typeId, Long coachId, String level, String search) {
+        return getWeekSessions(monday, typeId, coachId, level, search)
+                .stream()
+                .map(pass -> ClassSessionResponse.from(pass, getAvailableSpots(pass)))
+                .toList();
+    }
+
     public ClassSession getSession(Long id) {
 
         return sessions.findSession(id)
@@ -51,6 +60,11 @@ public class ClassSessionService {
 
     public List<ClassType> getClassTypes() {
         return types.findClassTypes();
+    }
+
+    public  ClassSessionResponse getSessionResponse(Long id) {
+        ClassSession pass = getSession(id);
+        return ClassSessionResponse.from(pass, getAvailableSpots(pass));
     }
 
     public List<String> getLevels(LocalDate monday){
