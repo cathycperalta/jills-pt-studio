@@ -62,4 +62,8 @@ protected TrainingClipCard() {}
     public int getRemainingClips() {
         return remainingClips;
     }
+
+    public void setRemainingClips(int remainingClips) {
+        this.remainingClips = remainingClips;
+    }
 }
