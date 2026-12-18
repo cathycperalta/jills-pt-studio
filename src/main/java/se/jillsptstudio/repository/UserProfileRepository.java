@@ -47,6 +47,6 @@ List<ClassSession> findSavedSessions(@Param("userId") Long userId);
     ORDER BY pass.startTime
     """)
 List<ClassSession> findUpcomingSavedSessions(
-        @Param("userID") Long userID,
+        @Param("userId") Long userId,
         @Param("now")LocalDateTime now);
 }
