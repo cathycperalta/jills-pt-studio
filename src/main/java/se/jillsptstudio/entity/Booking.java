@@ -90,4 +90,12 @@ public class Booking {
     public TrainingClipCard getTrainingClipCard() {
         return trainingClipCard;
     }
+
+    public void setStatus(BookingStatus status) {
+        this.status = status;
+    }
+
+    public void setTrainingClipCard(TrainingClipCard trainingClipCard) {
+        this.trainingClipCard = trainingClipCard;
+    }
 }
