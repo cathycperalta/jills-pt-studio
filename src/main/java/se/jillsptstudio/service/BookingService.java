@@ -2,6 +2,7 @@ package se.jillsptstudio.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.BookingResponse;
 import se.jillsptstudio.entity.Booking;
 import se.jillsptstudio.entity.ClassSeries;
 import se.jillsptstudio.entity.ClassSession;
@@ -15,6 +16,7 @@ import se.jillsptstudio.repository.BookingRepository;
 import se.jillsptstudio.repository.ClassSeriesRepository;
 import se.jillsptstudio.repository.ClassSessionRepository;
 import se.jillsptstudio.repository.TrainingClipCardRepository;
+
 
 
 import java.time.LocalDate;
@@ -52,6 +54,12 @@ public class BookingService {
     public List<Booking> getMyBookings(String keycloakId) {
         UserProfile user = profiles.getProfile(keycloakId);
         return bookings.findMyBookings(user.getId());
+    }
+
+    public List<BookingResponse> getMyBookingResponses(String keycloakId) {
+        return getMyBookings(keycloakId).stream()
+                .map(this::toBookingResponse)
+                .toList();
     }
 
     public List<Booking> getParticipants(Long sessionId, Long courseId) {
@@ -99,6 +107,12 @@ public class BookingService {
     }
 
     @Transactional
+    public BookingResponse bookSessionResponse(String keycloakId, Long sessionId, Long clipCardId, LocalDateTime now) {
+        Booking booking = bookSession(keycloakId, sessionId, clipCardId, now);
+        return  toBookingResponse(booking);
+    }
+
+    @Transactional
     public Booking bookCourse(String keycloakId, Long courseId, LocalDateTime now) {
         UserProfile user = profiles.getProfile(keycloakId);
         ClassSeries course = courses.findById(courseId)
@@ -133,6 +147,11 @@ public class BookingService {
             return bookings.save(existing);
         }
         return bookings.save(new Booking(user, course));
+    }
+
+    public BookingResponse bookCourseResponse(String keycloakId, Long courseId, LocalDateTime now){
+        Booking booking = bookCourse(keycloakId, courseId, now);
+        return toBookingResponse(booking);
     }
 
     @Transactional
@@ -196,5 +215,18 @@ public class BookingService {
         if (!start.isAfter(now)) {
             throw new IllegalStateException("Passet eller kursen har redan börjat.");
         }
+    }
+
+    private BookingResponse toBookingResponse(Booking booking) {
+        ClassSession pass = booking.getClassSession();
+        if (pass != null) {
+            return BookingResponse.from(booking, pass.getClassType().getName(),pass.getStartTime());
+        }
+
+        ClassSeries course = booking.getClassSeries();
+        List<ClassSession> passes = sessions.findCourseSessions(course.getId());
+        LocalDateTime startTime = passes.isEmpty() ? null : passes.get(0).getStartTime();
+
+        return BookingResponse.from(booking, course.getName(), startTime);
     }
 }
