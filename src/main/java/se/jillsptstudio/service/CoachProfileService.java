@@ -3,6 +3,7 @@ package se.jillsptstudio.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.CoachProfileResponse;
 import se.jillsptstudio.entity.CoachProfile;
 import se.jillsptstudio.enums.CoachApprovalStatus;
 import se.jillsptstudio.repository.CoachProfileRepository;
@@ -45,8 +46,24 @@ public class CoachProfileService {
         coach.approve();
     }
 
+    @Transactional(readOnly = true)
+    public List<CoachProfileResponse> getCoachResponses() {
+        return getCoaches().stream()
+                .map(CoachProfileResponse::from)
+                .toList();
+    }
 
+    @Transactional(readOnly = true)
+    public Optional<CoachProfileResponse> getCoachResponse(Long id) {
+        return getCoach(id).map(CoachProfileResponse::from);
+    }
 
+    @Transactional(readOnly = true)
+    public List<CoachProfileResponse> getPendingCoachResponses() {
+        return getPendingCoaches().stream()
+                .map(CoachProfileResponse::from)
+                .toList();
+    }
 
 }
 
