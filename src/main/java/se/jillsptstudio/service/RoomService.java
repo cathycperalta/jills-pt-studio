@@ -2,6 +2,8 @@ package se.jillsptstudio.service;
 
 
 import org.springframework.stereotype.Service;
+import se.jillsptstudio.dto.RoomBookingResponse;
+import se.jillsptstudio.dto.RoomResponse;
 import se.jillsptstudio.entity.ClassSession;
 import se.jillsptstudio.entity.Room;
 import se.jillsptstudio.repository.ClassSessionRepository;
@@ -83,4 +85,16 @@ public class RoomService {
     roomBookings.delete(booking);
     }
 
+    @Transactional(readOnly = true)
+    public List<RoomBookingResponse> getRoomBookingResponses(Long roomId, LocalDateTime from, LocalDateTime to) {
+        return getRoomBookings(roomId, from, to).stream()
+                .map(RoomBookingResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public RoomBookingResponse bookRoomResponse(Long roomId, LocalDateTime from, LocalDateTime to, String reason) {
+        RoomBooking booking = bookRoom(roomId, from, to, reason);
+        return  RoomBookingResponse.from(booking);
+    }
 }
