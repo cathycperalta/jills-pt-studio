@@ -2,6 +2,9 @@ package se.jillsptstudio.service;
 
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.MembershipResponse;
+import se.jillsptstudio.dto.TrainingClipCardResponse;
 import se.jillsptstudio.entity.Membership;
 import se.jillsptstudio.entity.Payment;
 import se.jillsptstudio.entity.PriceOption;
@@ -86,5 +89,24 @@ public class PurchaseService {
     public BigDecimal getTotalRefunded(LocalDateTime from, LocalDateTime to) {
         BigDecimal total = payments.sumRefunded(from, to);
         return total == null ? BigDecimal.ZERO : total;
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<MembershipResponse> getMembershipResponses(String keycloakId, LocalDate validOn) {
+        List<Membership> result = validOn == null ? getMemberships(keycloakId) : getValidMemberships(keycloakId, validOn);
+
+        return result.stream()
+                .map(MembershipResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TrainingClipCardResponse> getClipCardResponses(String keycloakId, LocalDate usableOn) {
+        List<TrainingClipCard> result = usableOn == null ? getClipCards(keycloakId) : getUsableClipCards(keycloakId, usableOn);
+
+        return  result.stream()
+                .map(TrainingClipCardResponse::from)
+                .toList();
     }
 }
