@@ -3,6 +3,8 @@ package se.jillsptstudio.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.ClassSessionResponse;
+import se.jillsptstudio.dto.ProfileResponse;
 import se.jillsptstudio.entity.ClassSession;
 import se.jillsptstudio.repository.UserProfileRepository;
 import se.jillsptstudio.entity.UserProfile;
@@ -66,6 +68,21 @@ public class ProfileService {
         return users.findProfiles("%" + name + "%");
     }
 
+    @Transactional(readOnly = true)
+    public List<ClassSessionResponse> getSavedSessionResponses(String keycloakId, boolean upcoming) {
+        List<ClassSession> saved = upcoming ?  getUpcomingSavedSessions(keycloakId, LocalDateTime.now()) : getSavedSessions(keycloakId);
 
+        return saved.stream()
+                .map(pass -> ClassSessionResponse.from(pass, sessions.getAvailableSpots(pass)))
+                .toList();
+    }
+
+    @Transactional
+    public ProfileResponse updateProfile(String keycloakId, String displayName, String imageUrl) {
+        UserProfile profile = getProfile(keycloakId);
+        profile.setDisplayName(displayName.trim());
+        profile.setImageUrl(imageUrl);
+        return ProfileResponse.from(profile);
+    }
 
 }
