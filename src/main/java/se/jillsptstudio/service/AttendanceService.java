@@ -3,6 +3,8 @@ package se.jillsptstudio.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.jillsptstudio.dto.AttendanceResponse;
+import se.jillsptstudio.dto.ParticipantResponse;
 import se.jillsptstudio.entity.Attendance;
 import se.jillsptstudio.entity.Booking;
 import se.jillsptstudio.entity.ClassSession;
@@ -81,4 +83,30 @@ public class AttendanceService {
                 && booking.getClassSeries().getId().equals(pass.getClassSeries().getId());
     }
 
+    @Transactional(readOnly = true)
+    public List<ParticipantResponse> getParticipantResponses(Long sessionId) {
+        ClassSession pass = sessions.findById(sessionId)
+                .orElseThrow(() -> new ClassSessionNotFoundException());
+
+        Long courseId = pass.getClassSeries() == null ? null : pass.getClassSeries().getId();
+
+        return bookings.findParticipants(sessionId, courseId, BookingStatus.CONFIRMED)
+                .stream()
+                .map(ParticipantResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttendanceResponse> getAttendanceResponses(Long sessionId) {
+        return getSessionAttendance(sessionId).stream()
+                .map(AttendanceResponse::from)
+                .toList();
+    }
+
+
+    @Transactional
+    public AttendanceResponse recordAttendanceResponse(Long bookingId, Long sessionId, boolean present, LocalDateTime now) {
+        Attendance entry = recordAttendance(bookingId, sessionId, present, now);
+        return AttendanceResponse.from(entry);
+    }
 }
