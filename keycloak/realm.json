@@ -1,0 +1,28 @@
+{
+  "realm": "jills",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name":  "STAFF" },
+      { "name":  "ADMIN" }
+    ]
+  },
+  "clients": [
+    {
+
+      "clientId": "jills-frontend",
+      "name": "Jills PT studio (React)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      }
+    }
+  ]
+}
