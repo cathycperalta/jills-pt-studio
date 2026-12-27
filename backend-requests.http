@@ -2,3 +2,17 @@
 
 ### Backend health check
 GET {{host}}/health
+
+### Veckoschema för veckan som börjar 11 januari
+GET {{host}}/api/schedule?monday=2027-01-11
+
+### Passdetaljer – Reformer, pass 216
+GET {{host}}/api/schedule/216
+
+### Mina bokningar – inloggad som testkund
+GET {{host}}/api/me/bookings
+Authorization: Bearer {{kundToken}}
+
+### Deltagarlista för Reformer, pass 216 – inloggad som personal
+GET {{host}}/api/sessions/216/participants
+Authorization: Bearer {{personalToken}}
